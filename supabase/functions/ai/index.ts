@@ -18,6 +18,7 @@ import {
   type TaskContext,
   type Tone,
 } from '../_shared/ai/prompts.ts'
+import { MAX_TIDY, type RawContact, sanitizeTidy, tidyContactsPrompt } from '../_shared/ai/contacts.ts'
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -25,8 +26,8 @@ const cors = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
 
-type Action = 'draft_email' | 'reply_email' | 'next_steps' | 'breakdown' | 'plan' | 'parse_task'
-const ACTIONS: Action[] = ['draft_email', 'reply_email', 'next_steps', 'breakdown', 'plan', 'parse_task']
+type Action = 'draft_email' | 'reply_email' | 'next_steps' | 'breakdown' | 'plan' | 'parse_task' | 'tidy_contacts'
+const ACTIONS: Action[] = ['draft_email', 'reply_email', 'next_steps', 'breakdown', 'plan', 'parse_task', 'tidy_contacts']
 const PER_MINUTE = 10
 
 interface Body {
@@ -41,6 +42,8 @@ interface Body {
   context?: string
   /** parse_task : la phrase à transformer en tâche. */
   text?: string
+  /** tidy_contacts : contacts du téléphone (nom, organisation, poste, note). */
+  contacts?: RawContact[]
 }
 
 Deno.serve(async (req) => {
@@ -77,6 +80,21 @@ Deno.serve(async (req) => {
         tokens_in: result.tokensIn ?? null, tokens_out: result.tokensOut ?? null, ok: true,
       })
       return reply({ data: toParsedTask(result.data, contacts, text), quota: { ...quota, used: quota.used + 1 } })
+    }
+
+    // Import du téléphone : nom propre, rôle et entreprise de chaque contact.
+    if (body.action === 'tidy_contacts') {
+      const list = (body.contacts ?? []).slice(0, MAX_TIDY).map((c, i) => ({ ...c, ref: `C${i + 1}` }))
+      if (!list.length) return reply({ error: 'Aucun contact à ranger.' }, 400)
+      const provider = await getAiProvider()
+      const result = await provider.generateJson(tidyContactsPrompt(list))
+      await admin.from('ai_usage').insert({
+        user_id: user.id, feature: 'tidy_contacts', provider: provider.name, model: result.model,
+        tokens_in: result.tokensIn ?? null, tokens_out: result.tokensOut ?? null, ok: true,
+      })
+      // Réponse indexée comme la liste envoyée (C1 = premier contact).
+      const tidy = sanitizeTidy(result.data, new Set(list.map((c) => c.ref)))
+      return reply({ data: list.map((c) => tidy[c.ref] ?? null), quota: { ...quota, used: quota.used + 1 } })
     }
 
     // Rapport global : toutes les tâches en cours.

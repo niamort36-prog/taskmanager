@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ChevronLeft, Search, Trash2, UserPlus } from 'lucide-react'
+import { ChevronLeft, Search, Smartphone, Trash2, UserPlus } from 'lucide-react'
 import { Link } from 'react-router'
 import { ALPHABET, AlphabetIndex, letterOf } from '@/components/ui/AlphabetIndex'
 import { BottomSheet } from '@/components/ui/BottomSheet'
@@ -11,12 +11,14 @@ import type { Contact } from '@/types/domain'
 import { useContacts, useDeleteContact, useSaveContact } from './api'
 import { ContactActions } from './ContactActions'
 import { ContactForm } from './ContactForm'
+import { ImportContacts } from './ImportContacts'
 
 /** Carnet de contacts (accessible depuis Réglages, et la barre latérale sur PC). */
 export function ContactsPage() {
   const { data: contacts, isLoading, error } = useContacts()
   const [q, setQ] = useState('')
   const [editing, setEditing] = useState<Contact | 'new' | null>(null)
+  const [importing, setImporting] = useState(false)
 
   const list = useMemo(() => {
     const f = fold(q.trim())
@@ -51,6 +53,9 @@ export function ContactsPage() {
             <Link to="/settings" className="tap rounded-lg lg:hidden" aria-label="Retour aux réglages">
               <ChevronLeft className="size-6" />
             </Link>
+            <button className="tap rounded-lg text-accent" onClick={() => setImporting(true)} aria-label="Importer les contacts du téléphone">
+              <Smartphone className="size-6" />
+            </button>
             <button className="tap rounded-lg text-accent" onClick={() => setEditing('new')} aria-label="Nouveau contact">
               <UserPlus className="size-6" />
             </button>
@@ -104,6 +109,9 @@ export function ContactsPage() {
       </div>
       {showIndex && <AlphabetIndex available={new Set(groups.map((g) => g.letter))} onSelect={jumpTo} />}
 
+      <BottomSheet open={importing} onClose={() => setImporting(false)} title="Importer du téléphone" full>
+        {importing && <ImportContacts book={contacts ?? []} onDone={() => setImporting(false)} />}
+      </BottomSheet>
       <BottomSheet open={editing !== null} onClose={() => setEditing(null)} title="Contact">
         {editing !== null && (
           <EditContact contact={editing === 'new' ? undefined : editing} onDone={() => setEditing(null)} />

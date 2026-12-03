@@ -218,6 +218,19 @@ async function handle(url: URL, init: RequestInit): Promise<Response> {
 /** Réponses d'exemple de l'assistant IA (aucun appel réel en démo). */
 async function mockAi(body: { action: string }) {
   await new Promise((r) => setTimeout(r, 600))
+  if (body.action === 'tidy_contacts') {
+    // Démo : "Prénom métier" -> nom + rôle, majuscules corrigées.
+    const list = (body as unknown as { contacts: { name: string; org?: string; title?: string }[] }).contacts
+    const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()
+    return json({
+      data: list.map((c) => {
+        const words = c.name.trim().split(/\s+/)
+        const job = words.length > 1 && /(ien|ier|eur|euse|iste)$/i.test(words[words.length - 1]) ? cap(words.pop()!) : ''
+        return { name: words.map(cap).join(' '), role: c.title || job, company: c.org || '' }
+      }),
+      quota: { used: 5, daily_limit: 50 },
+    })
+  }
   if (body.action === 'parse_task') {
     const tomorrow9 = new Date(Date.now() + 864e5)
     tomorrow9.setHours(9, 0, 0, 0)

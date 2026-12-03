@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase, unwrap } from '@/lib/supabase'
 
-export type AiAction = 'draft_email' | 'reply_email' | 'next_steps' | 'breakdown' | 'plan' | 'parse_task'
+export type AiAction = 'draft_email' | 'reply_email' | 'next_steps' | 'breakdown' | 'plan' | 'parse_task' | 'tidy_contacts'
 export type Tone = 'formel' | 'neutre' | 'direct'
 export type EmailKind = 'relance' | 'demande_info' | 'reponse' | 'libre'
 
@@ -31,6 +31,7 @@ interface AiPayload {
   horizon?: 'today' | 'week'
   context?: string
   text?: string
+  contacts?: { name: string; org?: string; title?: string; note?: string }[]
 }
 
 /** Tâche extraite d'une phrase par l'IA (action parse_task). */

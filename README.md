@@ -281,6 +281,14 @@ L'Edge Function `mail-scan` lit l'onglet **Principal** de la boîte Gmail en IMA
   `npx supabase secrets set GMAIL_USER=votre.adresse@gmail.com GMAIL_APP_PASSWORD=xxxxxxxxxxxxxxxx --project-ref yuevvnutdfsqnabbnbgh`
   Pour couper l'accès : supprimer ce mot de passe d'application dans le compte Google.
 
+## 9 septies. Version 1.7 : contacts du téléphone
+
+Contacts → icône téléphone en haut :
+- **Android (Chrome)** : « Choisir dans mes contacts » ouvre le sélecteur du téléphone.
+- **iPhone** (et partout) : importer un fichier **.vcf**. Sur iPhone : app Contacts → « Listes » → appui long sur « Tous les contacts » → « Exporter » → « Enregistrer dans Fichiers ».
+
+Les contacts déjà présents (même numéro, même email ou même nom) sont signalés et décochés. « Ranger avec l'IA » corrige les noms et déduit métier et entreprise (« jean plombier » → Jean, Plombier) : seuls le nom, l'organisation, le poste et la note sont envoyés à Gemini (action `tidy_contacts`, 100 contacts par appel), jamais les numéros ni les emails.
+
 ## 10. Tester sur votre téléphone
 
 - **Version déployée** : ouvrez <https://niamort36-prog.github.io/taskmanager/> dans Chrome (Android) ou Safari (iPhone).
