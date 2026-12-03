@@ -443,3 +443,6 @@ verify_jwt = false
 
 [functions.prepa-sync]
 verify_jwt = false
+
+[functions.mail-scan]
+verify_jwt = false

@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router'
-import { Sparkles } from 'lucide-react'
+import { ChevronRight, Mail, Sparkles } from 'lucide-react'
+import { useMailSuggestions } from '@/features/mail/api'
 import { InstallBanner } from '@/components/ui/InstallBanner'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { formatDayTitle, nowParis } from '@/lib/dates'
@@ -12,6 +13,7 @@ import { ErrorBox, LoadingList, TaskSection } from './TaskList'
 /** Vue "Aujourd'hui" : en retard, aujourd'hui, 7 prochains jours. */
 export function TodayPage() {
   const { data, isLoading, error } = useTasks()
+  const mails = useMailSuggestions()
 
   const groups = useMemo(() => {
     const now = nowParis()
@@ -42,6 +44,15 @@ export function TodayPage() {
       />
       <div className="space-y-6 p-4">
         <InstallBanner />
+        {mails.data && mails.data.length > 0 && (
+          <Link to="/mails" className="flex min-h-12 items-center gap-3 rounded-xl border border-accent/50 bg-accent/10 px-3 text-accent">
+            <Mail className="size-5 shrink-0" />
+            <span className="flex-1 font-medium">
+              {mails.data.length} mail{mails.data.length > 1 ? 's' : ''} à transformer en tâche
+            </span>
+            <ChevronRight className="size-5 shrink-0" />
+          </Link>
+        )}
         {isLoading && <LoadingList />}
         {error && <ErrorBox error={error} />}
         <TaskSection title="En retard" tasks={groups.overdue} tone="danger" />

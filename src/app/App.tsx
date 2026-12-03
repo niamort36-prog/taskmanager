@@ -28,6 +28,7 @@ const TemplatesPage = named(() => import('@/features/templates/TemplatesPage'), 
 const ArchivePage = named(() => import('@/features/tasks/ArchivePages'), 'ArchivePage')
 const TrashPage = named(() => import('@/features/tasks/ArchivePages'), 'TrashPage')
 const StatsPage = named(() => import('@/features/stats/StatsPage'), 'StatsPage')
+const MailPage = named(() => import('@/features/mail/MailPage'), 'MailPage')
 
 // HashRouter : les URL sont du type /taskmanager/#/tasks, ce qui fonctionne
 // sur GitHub Pages sans configuration serveur.
@@ -87,6 +88,7 @@ function AuthGate() {
         <Route path="archive" element={<Page><ArchivePage /></Page>} />
         <Route path="trash" element={<Page><TrashPage /></Page>} />
         <Route path="stats" element={<Page><StatsPage /></Page>} />
+        <Route path="mails" element={<Page><MailPage /></Page>} />
         <Route path="*" element={<Navigate to="/today" replace />} />
       </Route>
     </Routes>

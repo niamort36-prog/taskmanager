@@ -29,4 +29,5 @@ export const qk = {
   attachments: (taskId: string) => ['attachments', taskId] as const,
   reminders: (taskId: string) => ['reminders', taskId] as const,
   notificationLogs: ['notification-logs'] as const,
+  mailSuggestions: ['mail-suggestions'] as const,
 }

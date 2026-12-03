@@ -87,6 +87,25 @@ export interface Settings {
   prepa_team: string
   prepa_cdt_names: string
   last_prepa_sync_on: string | null
+  mail_enabled: boolean
+  last_mail_scan_on: string | null
+  last_mail_scan_at: string | null
+}
+
+export interface MailSuggestion {
+  id: string
+  message_id: string
+  from_name: string
+  from_addr: string
+  subject: string
+  received_at: string | null
+  title: string
+  summary: string
+  due_at: string | null
+  priority: 1 | 2 | 3 | 4
+  status: 'pending' | 'accepted' | 'dismissed'
+  task_id: string | null
+  created_at: string
   ai_daily_limit: number
 }
 

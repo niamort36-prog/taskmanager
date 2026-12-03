@@ -54,6 +54,10 @@ const db: Record<string, Row[]> = {
   time_entries: [],
   push_subscriptions: [],
   notification_logs: [],
+  mail_suggestions: [
+    { id: uuid(), user_id: USER_ID, message_id: '<demo-1@mail.gmail.com>', from_name: 'Jean Dupuis', from_addr: 'jean@exemple.fr', subject: 'Devis plomberie salle de bain', received_at: iso(-5), title: 'Valider le devis de plomberie de Jean Dupuis', summary: 'Jean envoie son devis pour la salle de bain (2 450 € TTC) et demande une validation avant vendredi pour réserver le chantier la semaine suivante.', due_at: iso(24 * 3), priority: 3, status: 'pending', task_id: null, created_at: iso(-4) },
+    { id: uuid(), user_id: USER_ID, message_id: '<demo-2@mail.gmail.com>', from_name: 'Mairie', from_addr: 'urbanisme@mairie.fr', subject: 'Pièce manquante – déclaration préalable', received_at: iso(-20), title: 'Envoyer le plan de masse à la mairie', summary: 'Le service urbanisme demande le plan de masse manquant pour compléter la déclaration préalable.', due_at: null, priority: 2, status: 'pending', task_id: null, created_at: iso(-19) },
+  ],
 }
 const t0 = db.tasks[1].id
 // Adresses d'exemple (itinéraire)
@@ -97,7 +101,7 @@ const DEFAULTS: Record<string, () => Row> = {
   task_templates: () => ({ id: uuid(), user_id: USER_ID, subtasks: [], created_at: new Date().toISOString() }),
   notification_logs: () => ({}),
   attachments: () => ({ id: uuid(), user_id: USER_ID, label: '', storage_path: null, location: null, mime: null, size: null, created_at: new Date().toISOString() }),
-  settings: () => ({ user_id: USER_ID, theme: 'dark', timezone: 'Europe/Paris', push_enabled: true, email_enabled: false, sms_enabled: false, notify_email: null, dnd_start: null, dnd_end: null, digest_enabled: false, digest_time: '07:30', weekly_plan_enabled: false, weekly_plan_time: '07:00', last_weekly_plan_on: null, calendar_token: null, prepa_enabled: false, prepa_team: 'EEL Limoges', prepa_cdt_names: 'Roy, Romain', last_prepa_sync_on: null, ai_daily_limit: 50 }),
+  settings: () => ({ user_id: USER_ID, theme: 'dark', timezone: 'Europe/Paris', push_enabled: true, email_enabled: false, sms_enabled: false, notify_email: null, dnd_start: null, dnd_end: null, digest_enabled: false, digest_time: '07:30', weekly_plan_enabled: false, weekly_plan_time: '07:00', last_weekly_plan_on: null, calendar_token: null, prepa_enabled: false, prepa_team: 'EEL Limoges', prepa_cdt_names: 'Roy, Romain', last_prepa_sync_on: null, mail_enabled: false, last_mail_scan_on: null, last_mail_scan_at: null, ai_daily_limit: 50 }),
 }
 
 function parseValue(v: string): unknown {
@@ -310,6 +314,10 @@ export function installMockBackend() {
     if (url.pathname.includes('/auth/v1/')) return json({})
     if (url.pathname.endsWith('/rest/v1/rpc/ai_quota')) return json([{ used: 2, daily_limit: 50, last_minute: 0 }])
     if (url.pathname.endsWith('/functions/v1/ai')) return mockAi(JSON.parse(String(init.body ?? '{}')))
+    if (url.pathname.endsWith('/functions/v1/mail-scan')) {
+      await new Promise((r) => setTimeout(r, 800))
+      return json({ ok: true, report: { read: 12, analysed: 5, suggested: 0 } })
+    }
     if (url.pathname.endsWith('/functions/v1/prepa-sync')) {
       await new Promise((r) => setTimeout(r, 800))
       return json({ ok: true, report: { found: 2, created: [], updated: [], progressed: [{ title: 'Chantier Clerac - Plaud (400 kV) : Remplacement chaînes supports', steps: ['Réception matériel', 'Validation hiérarchique'] }], unchanged: 1, ignored: 0, errors: [] } })

@@ -272,6 +272,15 @@ Réglages → Chantiers → **Analyser maintenant** (ou **Analyse automatique ch
 - Vue **Aujourd'hui** : une tâche est rangée selon l'échéance la plus urgente entre la sienne et celles de ses sous-tâches (ex. un chantier dû dans 12 jours avec une sous-tâche en retard apparaît dans « En retard »).
 - **Calendrier** : point rouge sur les jours où une sous-tâche est en retard, sous-tâches colorées selon l'urgence, et les sous-tâches en retard rejoignent la rubrique « En retard » de l'agenda.
 
+## 9 sexies. Version 1.6 : mails Gmail → tâches
+
+L'Edge Function `mail-scan` lit l'onglet **Principal** de la boîte Gmail en IMAP (lecture seule : rien n'est marqué comme lu), envoie les nouveaux mails à Gemini (expéditeur, objet, 1 500 premiers caractères) et enregistre une **suggestion** pour chaque mail qui demande une action. Page **Mails à traiter** (bandeau dans Aujourd'hui, ou Réglages → Mails) : « Créer la tâche » (titre, résumé, échéance, priorité, lien vers le mail, étiquette « Mail ») ou « Ignorer ».
+
+- Analyse chaque matin vers 7 h (interrupteur dans Réglages → Mails, cron `mail-scan`) ou avec le bouton « Analyser ». Fenêtre : mails reçus depuis la dernière analyse, 3 jours au plus, 30 mails au plus. Un mail n'est analysé qu'une fois (table `mail_seen`). Un appel IA par analyse.
+- Configuration (une fois) : créer un **mot de passe d'application** Google (https://myaccount.google.com/apppasswords, validation en deux étapes requise), puis :
+  `npx supabase secrets set GMAIL_USER=votre.adresse@gmail.com GMAIL_APP_PASSWORD=xxxxxxxxxxxxxxxx --project-ref yuevvnutdfsqnabbnbgh`
+  Pour couper l'accès : supprimer ce mot de passe d'application dans le compte Google.
+
 ## 10. Tester sur votre téléphone
 
 - **Version déployée** : ouvrez <https://niamort36-prog.github.io/taskmanager/> dans Chrome (Android) ou Safari (iPhone).
