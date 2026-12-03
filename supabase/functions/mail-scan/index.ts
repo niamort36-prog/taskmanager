@@ -86,7 +86,19 @@ async function scanUser(userId: string): Promise<Report> {
       throw e
     }
 
-    const tasks = sanitizeMailTasks(result.data, new Set(byRef.keys()))
+    // Doublons (alertes répétées, relances identiques) : même expéditeur et même
+    // objet qu'une suggestion en attente ou déjà retenue dans ce lot.
+    const key = (addr: string, subject: string) =>
+      `${addr.toLowerCase()}|${subject.toLowerCase().replace(/^((re|tr|fwd?)\s*:\s*)+/i, '').replace(/\s+/g, ' ').trim()}`
+    const { data: pending } = await admin.from('mail_suggestions').select('from_addr, subject').eq('user_id', userId).eq('status', 'pending')
+    const taken = new Set((pending ?? []).map((p) => key(p.from_addr, p.subject)))
+    const tasks = sanitizeMailTasks(result.data, new Set(byRef.keys())).filter((t) => {
+      const m = byRef.get(t.ref)!
+      const k = key(m.fromAddr, m.subject)
+      if (taken.has(k)) return false
+      taken.add(k)
+      return true
+    })
     if (tasks.length) {
       const rows = tasks.map((t) => {
         const m = byRef.get(t.ref)!
