@@ -224,6 +224,16 @@ async function handle(url: URL, init: RequestInit): Promise<Response> {
 /** Réponses d'exemple de l'assistant IA (aucun appel réel en démo). */
 async function mockAi(body: { action: string }) {
   await new Promise((r) => setTimeout(r, 600))
+  if (body.action === 'resolve_place') {
+    // Démo : recherche du texte tel quel (vrais annuaires), premier résultat retenu.
+    const b = body as unknown as { step: string; text: string; candidates?: unknown[] }
+    return json({
+      data: b.step === 'pick'
+        ? { choice: b.candidates?.length ? 0 : null, reason: 'Démo : premier résultat des annuaires.' }
+        : { kind: 'business', name: b.text, keyword: '', commune: '', departement: '', tag: 'shop=car_repair', tag_label: 'Garage automobile' },
+      quota: { used: 7, daily_limit: 50 },
+    })
+  }
   if (body.action === 'task_help') {
     return json({
       data: {

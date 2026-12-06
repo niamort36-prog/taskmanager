@@ -20,6 +20,7 @@ import {
 } from '../_shared/ai/prompts.ts'
 import { MAX_TIDY, type RawContact, sanitizeTidy, tidyContactsPrompt } from '../_shared/ai/contacts.ts'
 import { sanitizeHelp, taskHelpPrompt } from '../_shared/ai/taskHelp.ts'
+import { type PlaceCandidate, placePickPrompt, placePlanPrompt, sanitizePick, sanitizePlacePlan } from '../_shared/ai/place.ts'
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -27,8 +28,8 @@ const cors = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
 
-type Action = 'draft_email' | 'reply_email' | 'next_steps' | 'breakdown' | 'plan' | 'parse_task' | 'tidy_contacts' | 'task_help'
-const ACTIONS: Action[] = ['draft_email', 'reply_email', 'next_steps', 'breakdown', 'plan', 'parse_task', 'tidy_contacts', 'task_help']
+type Action = 'draft_email' | 'reply_email' | 'next_steps' | 'breakdown' | 'plan' | 'parse_task' | 'tidy_contacts' | 'task_help' | 'resolve_place'
+const ACTIONS: Action[] = ['draft_email', 'reply_email', 'next_steps', 'breakdown', 'plan', 'parse_task', 'tidy_contacts', 'task_help', 'resolve_place']
 const PER_MINUTE = 10
 
 interface Body {
@@ -45,6 +46,9 @@ interface Body {
   text?: string
   /** tidy_contacts : contacts du téléphone (nom, organisation, poste, note). */
   contacts?: RawContact[]
+  /** resolve_place : étape, et candidats trouvés par l'app dans les annuaires (étape "pick"). */
+  step?: 'plan' | 'pick'
+  candidates?: PlaceCandidate[]
 }
 
 Deno.serve(async (req) => {
@@ -116,6 +120,29 @@ Deno.serve(async (req) => {
     }
 
     const task = body.task_id ? await loadTask(body.task_id, user.id) : null
+
+    // Lieu imprécis : préparer la recherche ("plan") puis choisir parmi les vrais résultats ("pick").
+    if (body.action === 'resolve_place') {
+      const text = body.text?.trim() ?? ''
+      if (text.length < 2) return reply({ error: 'Lieu vide.' }, 400)
+      const home = body.context?.trim().slice(0, 200) ?? ''
+      const list = (body.candidates ?? []).slice(0, 15).map((c) => ({
+        name: String(c.name ?? ''), address: String(c.address ?? ''), activity: String(c.activity ?? ''),
+        km: typeof c.km === 'number' && Number.isFinite(c.km) ? c.km : null,
+      }))
+      const pick = body.step === 'pick'
+      if (pick && !list.length) return reply({ error: 'Aucun candidat.' }, 400)
+      const provider = await getAiProvider()
+      const result = await provider.generateJson(pick ? placePickPrompt(text, task, home, list) : placePlanPrompt(text, task, home))
+      await admin.from('ai_usage').insert({
+        user_id: user.id, feature: 'resolve_place', provider: provider.name, model: result.model,
+        tokens_in: result.tokensIn ?? null, tokens_out: result.tokensOut ?? null, ok: true,
+      })
+      return reply({
+        data: pick ? sanitizePick(result.data, list.length) : sanitizePlacePlan(result.data),
+        quota: { ...quota, used: quota.used + 1 },
+      })
+    }
 
     // Aide sur la tâche : idées, solutions, matériel, étapes, types de pros à contacter.
     // Lieux et contacts liés envoyés par nom/rôle uniquement (ni téléphone ni email).

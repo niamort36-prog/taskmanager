@@ -15,7 +15,7 @@ export interface Pro extends FoundContact {
 }
 
 /** Étiquette OpenStreetMap -> codes d'activité NAF équivalents. */
-const NAF: Record<string, string> = {
+export const NAF: Record<string, string> = {
   'craft=electrician': '43.21A',
   'craft=plumber': '43.22A',
   'craft=hvac': '43.22B',

@@ -316,6 +316,15 @@ L'IA ne donne aucun nom ni numéro : elle choisit des catégories dans une liste
 
 Sans téléphone connu, un lien « Chercher le n° » lance une recherche web. Un pro s'ajoute au carnet et à la tâche d'un appui (sauf s'il y est déjà).
 
+## 9 undecies. Version 1.11 : lieu précisé par l’IA
+
+Quand un lieu saisi n'est pas une adresse précise (« Duval 4x4 », « St Léonard automobile »), action `resolve_place` de la fonction `ai`, en deux temps :
+1. **plan** : l'IA en tire une recherche (nom, mot distinctif, commune, département, activité), en tenant compte de la tâche et du domicile ;
+2. l'app interroge l'Annuaire des entreprises (SIRENE) et OpenStreetMap (Photon) ;
+3. **pick** : l'IA choisit le bon résultat parmi ces vrais candidats (ou aucun).
+
+Le lieu proposé s'affiche sous le champ (« Utiliser » / « Garder ») : accepté, il remplace le texte, l'entreprise est ajoutée au carnet et liée à la tâche, puis la recherche habituelle (établissement à l'adresse, mairie) a lieu. Les adresses avec numéro et les communes bien reconnues ne passent pas par l'IA. Bouton ✨ à côté de chaque lieu pour relancer à la demande (2 demandes d'IA par recherche).
+
 ## 10. Tester sur votre téléphone
 
 - **Version déployée** : ouvrez <https://niamort36-prog.github.io/taskmanager/> dans Chrome (Android) ou Safari (iPhone).

@@ -1,10 +1,22 @@
 import { useEffect, useState } from 'react'
-import { Copy, MapPin, Navigation, X } from 'lucide-react'
+import { Copy, Loader2, MapPin, Navigation, Sparkles, X } from 'lucide-react'
 import { useToast } from '@/components/ui/Toast'
 import { mapsUrl, wazeUrl } from '@/lib/maps'
 
-/** Adresse d'une tâche, avec itinéraire Google Maps / Waze et copie. */
-export function AddressField({ value, onSave, autoFocus }: { value: string; onSave: (v: string) => void; autoFocus?: boolean }) {
+/** Adresse d'une tâche, avec itinéraire Google Maps / Waze, copie et (option) « préciser avec l'IA ». */
+export function AddressField({
+  value,
+  onSave,
+  autoFocus,
+  onRefine,
+  refining,
+}: {
+  value: string
+  onSave: (v: string) => void
+  autoFocus?: boolean
+  onRefine?: () => void
+  refining?: boolean
+}) {
   const toast = useToast()
   const [v, setV] = useState(value)
   useEffect(() => setV(value), [value])
@@ -56,7 +68,7 @@ export function AddressField({ value, onSave, autoFocus }: { value: string; onSa
         )}
       </div>
       {value && (
-        <div className="grid grid-cols-[1fr_1fr_auto] gap-2">
+        <div className={`grid gap-2 ${onRefine ? 'grid-cols-[1fr_1fr_auto_auto]' : 'grid-cols-[1fr_1fr_auto]'}`}>
           <a
             href={mapsUrl(value)}
             target="_blank"
@@ -76,6 +88,18 @@ export function AddressField({ value, onSave, autoFocus }: { value: string; onSa
           <button type="button" onClick={() => void copy()} className="tap rounded-lg border border-line" aria-label="Copier l’adresse">
             <Copy className="size-5" />
           </button>
+          {onRefine && (
+            <button
+              type="button"
+              onClick={onRefine}
+              disabled={refining}
+              className="tap rounded-lg border border-line text-accent disabled:opacity-60"
+              aria-label="Préciser le lieu avec l’IA"
+              title="Préciser le lieu avec l’IA"
+            >
+              {refining ? <Loader2 className="size-5 animate-spin" /> : <Sparkles className="size-5" />}
+            </button>
+          )}
         </div>
       )}
     </div>

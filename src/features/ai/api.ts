@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase, unwrap } from '@/lib/supabase'
 
-export type AiAction = 'draft_email' | 'reply_email' | 'next_steps' | 'breakdown' | 'plan' | 'parse_task' | 'tidy_contacts' | 'task_help'
+export type AiAction = 'draft_email' | 'reply_email' | 'next_steps' | 'breakdown' | 'plan' | 'parse_task' | 'tidy_contacts' | 'task_help' | 'resolve_place'
 export type Tone = 'formel' | 'neutre' | 'direct'
 export type EmailKind = 'relance' | 'demande_info' | 'reponse' | 'libre'
 
@@ -31,7 +31,7 @@ export interface TaskHelp {
   helpers: { tag: string; label: string; why: string }[]
 }
 
-interface AiPayload {
+export interface AiPayload {
   action: AiAction
   task_id?: string
   contact_id?: string | null
@@ -43,6 +43,9 @@ interface AiPayload {
   context?: string
   text?: string
   contacts?: { name: string; org?: string; title?: string; note?: string }[]
+  /** resolve_place : étape et candidats trouvés dans les annuaires. */
+  step?: 'plan' | 'pick'
+  candidates?: { name: string; address: string; activity: string; km: number | null }[]
 }
 
 /** Tâche extraite d'une phrase par l'IA (action parse_task). */
