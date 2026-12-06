@@ -31,4 +31,5 @@ export const qk = {
   notificationLogs: ['notification-logs'] as const,
   mailSuggestions: ['mail-suggestions'] as const,
   places: (taskId: string) => ['places', taskId] as const,
+  allPlaces: ['places'] as const,
 }

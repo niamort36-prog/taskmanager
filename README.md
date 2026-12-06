@@ -300,6 +300,12 @@ Section **Lieux** du détail d'une tâche : le lieu principal (`tasks.address`, 
 
 Le contact trouvé est ajouté au carnet (avec son adresse) et lié à la tâche. S'il existe déjà (même numéro, email ou nom), rien n'est fait. Les contacts ont désormais un champ Adresse (repris aussi des fichiers .vcf).
 
+## 9 nonies. Version 1.9 : carte des lieux
+
+Page **Carte** (`/#/map`, menu latéral sur PC, icône carte dans « Tâches » et lien dans Réglages sur téléphone) : une épingle par lieu des tâches (adresse principale et lieux supplémentaires), couleur = priorité, contour rouge = en retard, chiffre = plusieurs tâches au même endroit. Survol (PC) ou appui (téléphone) : aperçu des tâches ; un clic ouvre la tâche. Case « Terminées » pour les afficher aussi.
+
+Fond OpenStreetMap (Leaflet), positions via la Base Adresse Nationale, mémorisées dans le navigateur (une recherche par adresse).
+
 ## 10. Tester sur votre téléphone
 
 - **Version déployée** : ouvrez <https://niamort36-prog.github.io/taskmanager/> dans Chrome (Android) ou Safari (iPhone).

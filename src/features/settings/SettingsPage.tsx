@@ -1,4 +1,4 @@
-import { Archive, BarChart3, ChevronRight, LayoutTemplate, LogOut, Moon, Sun, Trash2, Users } from 'lucide-react'
+import { Archive, BarChart3, ChevronRight, LayoutTemplate, LogOut, Map, Moon, Sun, Trash2, Users } from 'lucide-react'
 import { Link } from 'react-router'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useAuth } from '@/features/auth/AuthProvider'
@@ -51,6 +51,11 @@ export function SettingsPage() {
           >
             <Users className="size-5 text-accent" />
             <span className="flex-1">Carnet de contacts</span>
+            <ChevronRight className="size-5 text-muted" />
+          </Link>
+          <Link to="/map" className="flex min-h-12 items-center gap-3 rounded-xl border border-line bg-surface px-3">
+            <Map className="size-5 text-accent" />
+            <span className="flex-1">Carte des lieux</span>
             <ChevronRight className="size-5 text-muted" />
           </Link>
           <Link to="/templates" className="flex min-h-12 items-center gap-3 rounded-xl border border-line bg-surface px-3">

@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
-import { CalendarDays, ListTodo, Plus, Settings, Sparkles, Sun, Users } from 'lucide-react'
+import { CalendarDays, ListTodo, Map, Plus, Settings, Sparkles, Sun, Users } from 'lucide-react'
 import { OfflineBanner } from '@/components/ui/OfflineBanner'
 import { PullToRefresh } from '@/components/ui/PullToRefresh'
 import { useIsDesktop } from '@/lib/useMediaQuery'
@@ -98,7 +98,7 @@ function Sidebar() {
       >
         <Plus className="size-5" /> Nouvelle tâche
       </button>
-      {[...NAV.slice(0, 3), { to: '/plan', label: 'Plan IA', icon: Sparkles }, { to: '/contacts', label: 'Contacts', icon: Users }, NAV[3]].map(({ to, label, icon: Icon }) => (
+      {[...NAV.slice(0, 3), { to: '/plan', label: 'Plan IA', icon: Sparkles }, { to: '/contacts', label: 'Contacts', icon: Users }, { to: '/map', label: 'Carte', icon: Map }, NAV[3]].map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
           to={to}

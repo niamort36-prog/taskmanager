@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Columns3, List, Printer, Search, SlidersHorizontal, X } from 'lucide-react'
+import { Columns3, List, Map, Printer, Search, SlidersHorizontal, X } from 'lucide-react'
 import { Link } from 'react-router'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -51,7 +51,10 @@ export function TasksPage() {
         title="Toutes les tâches"
         actions={
           <>
-            <Link to="/export" className="tap rounded-lg" aria-label="Exporter, imprimer ou partager">
+            <Link to="/map" className="tap rounded-lg" aria-label="Carte des lieux">
+              <Map className="size-6" />
+            </Link>
+            <Link to="/export"className="tap rounded-lg" aria-label="Exporter, imprimer ou partager">
               <Printer className="size-6" />
             </Link>
             <button

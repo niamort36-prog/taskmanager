@@ -64,6 +64,9 @@ const t0 = db.tasks[1].id
 // Adresses d'exemple (itinéraire)
 db.tasks[1].address = '12 rue de la République, 69002 Lyon'
 db.tasks[3].address = '8 rue Victor Hugo, 69002 Lyon'
+db.tasks[4].address = '1 place Lazare Goujon, 69100 Villeurbanne'
+// Lieu supplémentaire (carte)
+db.task_places.push({ id: uuid(), task_id: t0, user_id: USER_ID, address: 'Place Bellecour, 69002 Lyon', position: 1, created_at: iso(-1) })
 db.subtasks.push(
   { id: uuid(), task_id: t0, user_id: USER_ID, title: 'Vérifier les métrés', done: true, due_at: null, position: 0, created_at: iso(-1), updated_at: iso(-1) },
   { id: uuid(), task_id: t0, user_id: USER_ID, title: 'Demander 3 devis', done: false, due_at: iso(28), position: 1, created_at: iso(-1), updated_at: iso(-1) },

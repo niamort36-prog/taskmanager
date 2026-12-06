@@ -25,7 +25,8 @@ export function PlacesSection({ taskId, address, onSaveAddress }: { taskId: stri
     queryFn: async () =>
       unwrap<TaskPlace[]>(await supabase.from('task_places').select('*').eq('task_id', taskId).order('position').order('created_at')),
   })
-  const refresh = () => qc.invalidateQueries({ queryKey: qk.places(taskId) })
+  // Préfixe ['places'] : rafraîchit aussi la carte.
+  const refresh = () => qc.invalidateQueries({ queryKey: qk.allPlaces })
 
   const add = useMutation({
     mutationFn: async (addr: string) =>
