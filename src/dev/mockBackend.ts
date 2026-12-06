@@ -54,6 +54,7 @@ const db: Record<string, Row[]> = {
   time_entries: [],
   push_subscriptions: [],
   notification_logs: [],
+  task_places: [],
   mail_suggestions: [
     { id: uuid(), user_id: USER_ID, message_id: '<demo-1@mail.gmail.com>', from_name: 'Jean Dupuis', from_addr: 'jean@exemple.fr', subject: 'Devis plomberie salle de bain', received_at: iso(-5), title: 'Valider le devis de plomberie de Jean Dupuis', summary: 'Jean envoie son devis pour la salle de bain (2 450 € TTC) et demande une validation avant vendredi pour réserver le chantier la semaine suivante.', due_at: iso(24 * 3), priority: 3, status: 'pending', task_id: null, created_at: iso(-4) },
     { id: uuid(), user_id: USER_ID, message_id: '<demo-2@mail.gmail.com>', from_name: 'Mairie', from_addr: 'urbanisme@mairie.fr', subject: 'Pièce manquante – déclaration préalable', received_at: iso(-20), title: 'Envoyer le plan de masse à la mairie', summary: 'Le service urbanisme demande le plan de masse manquant pour compléter la déclaration préalable.', due_at: null, priority: 2, status: 'pending', task_id: null, created_at: iso(-19) },
@@ -92,8 +93,9 @@ const DEFAULTS: Record<string, () => Row> = {
   subtasks: () => ({ id: uuid(), user_id: USER_ID, done: false, done_at: null, due_at: null, position: 0, created_at: new Date().toISOString(), updated_at: new Date().toISOString() }),
   tags: () => ({ id: uuid(), user_id: USER_ID, color: '#64748b' }),
   task_tags: () => ({ user_id: USER_ID }),
-  contacts: () => ({ id: uuid(), user_id: USER_ID, role: '', company: '', phone: '', email: '', notes: '', created_at: new Date().toISOString() }),
+  contacts: () => ({ id: uuid(), user_id: USER_ID, role: '', company: '', phone: '', email: '', notes: '', address: '', created_at: new Date().toISOString() }),
   task_contacts: () => ({ user_id: USER_ID, role_on_task: '', created_at: new Date().toISOString() }),
+  task_places: () => ({ id: uuid(), user_id: USER_ID, position: 0, created_at: new Date().toISOString() }),
   links: () => ({ id: uuid(), user_id: USER_ID, label: '', position: 0, created_at: new Date().toISOString() }),
   reminders: () => ({ id: uuid(), user_id: USER_ID, subtask_id: null, remind_at: null, offset_minutes: null, recurrence: null, channels: ['push'], ignore_dnd: false, active: true, next_fire_at: null, last_fired_at: null, created_at: new Date().toISOString() }),
   push_subscriptions: () => ({ id: uuid(), user_id: USER_ID }),

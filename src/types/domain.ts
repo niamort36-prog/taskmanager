@@ -124,8 +124,18 @@ export interface Contact {
   phone: string
   email: string
   notes: string
+  address: string
   created_at: string
   updated_at: string
+}
+
+/** Lieu supplémentaire d'une tâche (le principal est tasks.address). */
+export interface TaskPlace {
+  id: string
+  task_id: string
+  address: string
+  position: number
+  created_at: string
 }
 
 /** Contact lié à une tâche, avec son rôle sur cette tâche. */

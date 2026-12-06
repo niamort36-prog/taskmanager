@@ -12,6 +12,7 @@ export interface PhoneContact {
   org: string
   title: string
   note: string
+  address: string
 }
 
 interface PickerContact {
@@ -31,7 +32,7 @@ export async function pickFromPhone(): Promise<PhoneContact[]> {
   const nav = navigator as NavigatorWithContacts
   const picked = (await nav.contacts!.select(['name', 'tel', 'email'], { multiple: true })) ?? []
   return picked
-    .map((c) => ({ name: (c.name?.[0] ?? '').trim(), phone: (c.tel?.[0] ?? '').trim(), email: (c.email?.[0] ?? '').trim(), org: '', title: '', note: '' }))
+    .map((c) => ({ name: (c.name?.[0] ?? '').trim(), phone: (c.tel?.[0] ?? '').trim(), email: (c.email?.[0] ?? '').trim(), org: '', title: '', note: '', address: '' }))
     .filter((c) => c.name || c.phone || c.email)
 }
 
@@ -71,12 +72,12 @@ export function parseVcf(text: string): PhoneContact[] {
     const p = params.join(';').toUpperCase()
     const charset = /CHARSET=([^;:]+)/i.exec(params.join(';'))?.[1] ?? 'utf-8'
     const value = /QUOTED-PRINTABLE/.test(p) ? decodeQP(raw, charset) : raw
-    if (key === 'BEGIN' && /VCARD/i.test(value)) cur = { name: '', n: '', phone: '', email: '', org: '', title: '', note: '', tels: [] }
+    if (key === 'BEGIN' && /VCARD/i.test(value)) cur = { name: '', n: '', phone: '', email: '', org: '', title: '', note: '', address: '', tels: [] }
     else if (!cur) continue
     else if (key === 'END') {
       const pref = cur.tels.find((t) => t.pref) ?? cur.tels.find((t) => /^(\+33\s*[67]|0[67])/.test(t.v)) ?? cur.tels[0]
       const name = cur.name || cur.n || cur.org
-      if (name || pref || cur.email) out.push({ name, phone: pref?.v ?? '', email: cur.email, org: cur.org, title: cur.title, note: cur.note })
+      if (name || pref || cur.email) out.push({ name, phone: pref?.v ?? '', email: cur.email, org: cur.org, title: cur.title, note: cur.note, address: cur.address })
       cur = null
     } else if (key === 'FN') cur.name = unescape(value)
     else if (key === 'N') {
@@ -88,6 +89,11 @@ export function parseVcf(text: string): PhoneContact[] {
     else if (key === 'ORG') cur.org = value.split(';').map(unescape).filter(Boolean).join(' – ')
     else if (key === 'TITLE') cur.title = unescape(value)
     else if (key === 'NOTE') cur.note = unescape(value)
+    else if (key === 'ADR' && !cur.address) {
+      // ADR:BP;Complément;Rue;Ville;Région;Code postal;Pays
+      const [, extra, street, city, , zip] = value.split(';').map(unescape)
+      cur.address = [street, extra, [zip, city].filter(Boolean).join(' ')].filter(Boolean).join(', ')
+    }
   }
   return out
 }
@@ -122,5 +128,6 @@ export function toInput(c: PhoneContact): ContactInput {
     phone: c.phone,
     email: c.email,
     notes: c.note.slice(0, 1000),
+    address: c.address.slice(0, 500),
   }
 }

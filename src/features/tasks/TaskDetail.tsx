@@ -1,13 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronDown, History, Trash2, X } from 'lucide-react'
 import { appendText, DictationButton } from '@/components/ui/DictationButton'
-import { AddressField } from '@/components/ui/AddressField'
 import { DueField } from '@/components/ui/DueField'
 import { AiAssistant } from '@/features/ai/AiAssistant'
 import { AttachmentsSection } from '@/features/attachments/AttachmentsSection'
 import { TaskContactsSection } from '@/features/contacts/TaskContactsSection'
 import { HistoryList } from '@/features/history/HistoryList'
 import { LinksSection } from '@/features/links/LinksSection'
+import { PlacesSection } from '@/features/places/PlacesSection'
 import { RemindersSection } from '@/features/reminders/RemindersSection'
 import { TimeSection } from '@/features/time/TimeSection'
 import { SubtaskList } from '@/features/subtasks/SubtaskList'
@@ -193,8 +193,8 @@ function TaskForm({ task }: { task: TaskDetailData }) {
         <RecurrencePicker value={task.recurrence ?? null} onChange={(recurrence) => save({ recurrence })} />
       </Section>
 
-      <Section title="Adresse">
-        <AddressField value={task.address ?? ''} onSave={(address) => save({ address })} />
+      <Section title="Lieux">
+        <PlacesSection taskId={task.id} address={task.address ?? ''} onSaveAddress={(address) => save({ address })} />
       </Section>
 
       <Section title="Temps passé">

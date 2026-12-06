@@ -289,6 +289,17 @@ Contacts → icône téléphone en haut :
 
 Les contacts déjà présents (même numéro, même email ou même nom) sont signalés et décochés. « Ranger avec l'IA » corrige les noms et déduit métier et entreprise (« jean plombier » → Jean, Plombier) : seuls le nom, l'organisation, le poste et la note sont envoyés à Gemini (action `tidy_contacts`, 100 contacts par appel), jamais les numéros ni les emails.
 
+## 9 octies. Version 1.8 : plusieurs lieux par tâche
+
+Section **Lieux** du détail d'une tâche : le lieu principal (`tasks.address`, repris par l'agenda, les exports et les récurrences) puis « Ajouter un lieu » (table `task_places`). Chaque lieu a son itinéraire Google Maps / Waze.
+
+À chaque lieu ajouté ou modifié, l'app cherche son contact dans des sources publiques gratuites, sans IA ni clé :
+- **Base Adresse Nationale** (api-adresse.data.gouv.fr) : commune du lieu, même pour un lieu-dit ;
+- **OpenStreetMap** (Overpass) : établissement situé exactement à ce numéro et cette rue ;
+- **Annuaire de l'administration** (service-public.fr) : mairie de la commune (téléphone, email, site, adresse).
+
+Le contact trouvé est ajouté au carnet (avec son adresse) et lié à la tâche. S'il existe déjà (même numéro, email ou nom), rien n'est fait. Les contacts ont désormais un champ Adresse (repris aussi des fichiers .vcf).
+
 ## 10. Tester sur votre téléphone
 
 - **Version déployée** : ouvrez <https://niamort36-prog.github.io/taskmanager/> dans Chrome (Android) ou Safari (iPhone).

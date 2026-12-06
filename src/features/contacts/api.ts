@@ -3,9 +3,9 @@ import { supabase, unwrap } from '@/lib/supabase'
 import { qk } from '@/lib/queryClient'
 import type { Contact, TaskContact } from '@/types/domain'
 
-export type ContactInput = Pick<Contact, 'name' | 'role' | 'company' | 'phone' | 'email' | 'notes'>
+export type ContactInput = Pick<Contact, 'name' | 'role' | 'company' | 'phone' | 'email' | 'notes' | 'address'>
 
-export const EMPTY_CONTACT: ContactInput = { name: '', role: '', company: '', phone: '', email: '', notes: '' }
+export const EMPTY_CONTACT: ContactInput = { name: '', role: '', company: '', phone: '', email: '', notes: '', address: '' }
 
 /** Carnet complet (usage personnel : quelques centaines de contacts au plus). */
 export const useContacts = () =>

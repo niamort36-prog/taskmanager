@@ -57,6 +57,10 @@ export function ContactForm({ initial, submitLabel = 'Enregistrer', busy, error,
         />
       </label>
       <label className="block space-y-1">
+        <span>Adresse</span>
+        <input autoComplete="street-address" value={v.address} onChange={set('address')} className={field} />
+      </label>
+      <label className="block space-y-1">
         <span>Notes</span>
         <textarea value={v.notes} onChange={set('notes')} rows={3} className={`${field} py-2`} />
       </label>

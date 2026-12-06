@@ -4,7 +4,7 @@ import { useToast } from '@/components/ui/Toast'
 import { mapsUrl, wazeUrl } from '@/lib/maps'
 
 /** Adresse d'une tâche, avec itinéraire Google Maps / Waze et copie. */
-export function AddressField({ value, onSave }: { value: string; onSave: (v: string) => void }) {
+export function AddressField({ value, onSave, autoFocus }: { value: string; onSave: (v: string) => void; autoFocus?: boolean }) {
   const toast = useToast()
   const [v, setV] = useState(value)
   useEffect(() => setV(value), [value])
@@ -34,6 +34,7 @@ export function AddressField({ value, onSave }: { value: string; onSave: (v: str
           onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
           placeholder="Ajouter une adresse (chantier, client…)"
           autoComplete="street-address"
+          autoFocus={autoFocus}
           enterKeyHint="done"
           maxLength={500}
           className="min-h-11 w-full rounded-lg border border-line bg-surface-2 pr-10 pl-10"
