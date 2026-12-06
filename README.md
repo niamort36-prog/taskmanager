@@ -306,6 +306,16 @@ Page **Carte** (`/#/map`, menu latéral sur PC, icône carte dans « Tâches » 
 
 Fond OpenStreetMap (Leaflet). Positions : Base Adresse Nationale pour une adresse ou une commune, sinon OpenStreetMap (Photon) pour un nom d'établissement, retenu seulement si son nom correspond ; mémorisées dans le navigateur. Les tâches terminées (même archivées) s'affichent en gris, case « Terminées » pour les masquer.
 
+## 9 decies. Version 1.10 : conseils de l’IA et pros à proximité
+
+Détail d'une tâche › Assistant IA › **Conseils, matériel et pros à proximité** (action `task_help` de la fonction `ai`) : résumé, idées, solutions, matériel, prochaines étapes (ajoutables en sous-tâches) et types de professionnels à contacter. La question facultative précise la demande.
+
+L'IA ne donne aucun nom ni numéro : elle choisit des catégories dans une liste fermée (`HELPER_TAGS`), que l'app cherche autour du **domicile** (Réglages › Mon domicile, colonne `settings.home_address`) ou, à défaut, du lieu de la tâche, dans des données publiques :
+- **Annuaire des entreprises** (recherche-entreprises.api.gouv.fr, SIRENE) : entreprises actives par code NAF, à moins de 10 puis 25 km ;
+- **OpenStreetMap** (Overpass, si disponible en moins de 8 s) : téléphone et site quand ils sont publiés.
+
+Sans téléphone connu, un lien « Chercher le n° » lance une recherche web. Un pro s'ajoute au carnet et à la tâche d'un appui (sauf s'il y est déjà).
+
 ## 10. Tester sur votre téléphone
 
 - **Version déployée** : ouvrez <https://niamort36-prog.github.io/taskmanager/> dans Chrome (Android) ou Safari (iPhone).

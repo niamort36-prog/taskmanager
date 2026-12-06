@@ -90,6 +90,8 @@ export interface Settings {
   mail_enabled: boolean
   last_mail_scan_on: string | null
   last_mail_scan_at: string | null
+  /** Domicile : centre de la recherche des professionnels proches. */
+  home_address: string
 }
 
 export interface MailSuggestion {

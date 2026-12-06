@@ -78,29 +78,53 @@ async function townHall(g: Geo): Promise<FoundContact | null> {
 
 const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
 
+export interface OsmElement {
+  lat?: number
+  lon?: number
+  center?: { lat: number; lon: number }
+  tags: Record<string, string>
+}
+
+/** Requête OpenStreetMap (Overpass), avec serveurs de secours ; null si tous échouent. */
+export async function overpass(q: string, ms = 10_000): Promise<OsmElement[] | null> {
+  for (const url of OVERPASS) {
+    const res = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: q }), signal: timeout(ms) }).catch(() => null)
+    if (!res?.ok) continue
+    const data = await res.json().catch(() => null)
+    if (data?.elements) return data.elements as OsmElement[]
+  }
+  return null
+}
+
+/** Adresse postale d'un élément OpenStreetMap (chaîne vide si non renseignée). */
+export function osmAddress(t: Record<string, string>) {
+  return [[t['addr:housenumber'], t['addr:street']].filter(Boolean).join(' '), [t['addr:postcode'], t['addr:city']].filter(Boolean).join(' ')]
+    .filter(Boolean)
+    .join(', ')
+}
+
 /** Établissement (entreprise, commerce, service…) situé exactement au numéro et à la rue donnés. */
 async function placeAt(g: Geo): Promise<FoundContact | null> {
   if (!g.housenumber || !g.street) return null
   const contact = '[~"^(phone|contact:phone|website|contact:website|email|contact:email)$"~"."]'
   const q = `[out:json][timeout:10];nwr(around:60,${g.lat},${g.lon})["name"]["addr:housenumber"="${g.housenumber.replace(/"/g, '')}"]${contact};out tags 10;`
-  for (const url of OVERPASS) {
-    const res = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: q }), signal: timeout(10_000) }).catch(() => null)
-    if (!res?.ok) continue
-    const data = await res.json().catch(() => null)
-    if (!data) continue
-    const t = (data.elements as { tags: Record<string, string> }[]).map((e) => e.tags).find((x) => fold(x['addr:street'] ?? '') === fold(g.street))
-    if (!t) return null
-    const kind = t.amenity ?? t.office ?? t.shop ?? t.craft ?? t.healthcare ?? t.tourism ?? ''
-    return {
-      name: t.name,
-      role: KIND_LABEL[kind] ?? '',
-      phone: t.phone ?? t['contact:phone'] ?? '',
-      email: t.email ?? t['contact:email'] ?? '',
-      website: t.website ?? t['contact:website'] ?? '',
-      address: g.label,
-    }
+  const elements = await overpass(q)
+  const t = elements?.map((e) => e.tags).find((x) => fold(x['addr:street'] ?? '') === fold(g.street))
+  if (!t) return null
+  const kind = t.amenity ?? t.office ?? t.shop ?? t.craft ?? t.healthcare ?? t.tourism ?? ''
+  return { ...osmContact(t), role: KIND_LABEL[kind] ?? '', address: g.label }
+}
+
+/** Coordonnées publiées d'un élément OpenStreetMap. */
+export function osmContact(t: Record<string, string>): FoundContact {
+  return {
+    name: t.name ?? '',
+    role: '',
+    phone: t.phone ?? t['contact:phone'] ?? t['contact:mobile'] ?? '',
+    email: t.email ?? t['contact:email'] ?? '',
+    website: t.website ?? t['contact:website'] ?? '',
+    address: osmAddress(t),
   }
-  return null
 }
 
 const KIND_LABEL: Record<string, string> = {

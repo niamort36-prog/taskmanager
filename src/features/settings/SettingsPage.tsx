@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { supabase } from '@/lib/supabase'
+import { AddressField } from '@/components/ui/AddressField'
 import { useSettings, useUpdateSettings } from './api'
 import { BackupCard } from './BackupCard'
 import { CalendarFeedCard } from './CalendarFeedCard'
@@ -36,6 +37,12 @@ export function SettingsPage() {
               </button>
             ))}
           </div>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-semibold text-muted">Mon domicile</h2>
+          <p className="text-sm text-muted">Sert à l’assistant IA des tâches pour chercher des professionnels près de chez vous.</p>
+          <AddressField value={settings?.home_address ?? ''} onSave={(v) => update.mutate({ home_address: v })} />
         </section>
 
         <section className="space-y-2">

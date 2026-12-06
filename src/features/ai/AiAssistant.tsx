@@ -5,11 +5,13 @@ import { useTaskContacts } from '@/features/contacts/api'
 import { useSubtaskMutations } from '@/features/subtasks/api'
 import { addDays } from 'date-fns'
 import { allDayDue, inTz, nowParis } from '@/lib/dates'
+import { TaskHelpPanel } from './TaskHelpPanel'
 import { useAiQuota, useInvokeAi, type EmailDraft, type EmailKind, type StepSuggestion, type Tone } from './api'
 
-type Mode = 'draft' | 'reply' | 'next' | 'breakdown'
+type Mode = 'help' | 'draft' | 'reply' | 'next' | 'breakdown'
 
 const MODES: { id: Mode; label: string }[] = [
+  { id: 'help', label: 'Conseils, matériel et pros à proximité' },
   { id: 'draft', label: 'Rédiger un mail' },
   { id: 'reply', label: 'Répondre à un mail' },
   { id: 'next', label: 'Prochaines étapes' },
@@ -35,7 +37,7 @@ export function AiAssistant({ taskId }: { taskId: string }) {
             type="button"
             aria-pressed={mode === m.id}
             onClick={() => setMode(mode === m.id ? null : m.id)}
-            className={`flex min-h-12 items-center gap-2 rounded-lg border px-3 text-left ${
+            className={`flex min-h-12 items-center gap-2 rounded-lg border px-3 text-left ${m.id === 'help' ? 'col-span-2' : ''} ${
               mode === m.id ? 'border-accent bg-accent/15 font-semibold' : 'border-line bg-surface-2'
             }`}
           >
@@ -44,6 +46,7 @@ export function AiAssistant({ taskId }: { taskId: string }) {
           </button>
         ))}
       </div>
+      {mode === 'help' && <TaskHelpPanel taskId={taskId} />}
       {mode === 'draft' && <EmailPanel taskId={taskId} reply={false} />}
       {mode === 'reply' && <EmailPanel taskId={taskId} reply />}
       {(mode === 'next' || mode === 'breakdown') && <StepsPanel key={mode} taskId={taskId} mode={mode} />}

@@ -106,7 +106,7 @@ const DEFAULTS: Record<string, () => Row> = {
   task_templates: () => ({ id: uuid(), user_id: USER_ID, subtasks: [], created_at: new Date().toISOString() }),
   notification_logs: () => ({}),
   attachments: () => ({ id: uuid(), user_id: USER_ID, label: '', storage_path: null, location: null, mime: null, size: null, created_at: new Date().toISOString() }),
-  settings: () => ({ user_id: USER_ID, theme: 'dark', timezone: 'Europe/Paris', push_enabled: true, email_enabled: false, sms_enabled: false, notify_email: null, dnd_start: null, dnd_end: null, digest_enabled: false, digest_time: '07:30', weekly_plan_enabled: false, weekly_plan_time: '07:00', last_weekly_plan_on: null, calendar_token: null, prepa_enabled: false, prepa_team: 'EEL Limoges', prepa_cdt_names: 'Roy, Romain', last_prepa_sync_on: null, mail_enabled: false, last_mail_scan_on: null, last_mail_scan_at: null, ai_daily_limit: 50 }),
+  settings: () => ({ user_id: USER_ID, theme: 'dark', timezone: 'Europe/Paris', push_enabled: true, email_enabled: false, sms_enabled: false, notify_email: null, dnd_start: null, dnd_end: null, digest_enabled: false, digest_time: '07:30', weekly_plan_enabled: false, weekly_plan_time: '07:00', last_weekly_plan_on: null, calendar_token: null, prepa_enabled: false, prepa_team: 'EEL Limoges', prepa_cdt_names: 'Roy, Romain', last_prepa_sync_on: null, mail_enabled: false, last_mail_scan_on: null, last_mail_scan_at: null, home_address: '', ai_daily_limit: 50 }),
 }
 
 function parseValue(v: string): unknown {
@@ -224,6 +224,28 @@ async function handle(url: URL, init: RequestInit): Promise<Response> {
 /** Réponses d'exemple de l'assistant IA (aucun appel réel en démo). */
 async function mockAi(body: { action: string }) {
   await new Promise((r) => setTimeout(r, 600))
+  if (body.action === 'task_help') {
+    return json({
+      data: {
+        summary: 'Il faut remettre en état l’installation avant la visite, en sécurité et sans dépasser le budget.',
+        ideas: ['Faire une liste des points à reprendre pièce par pièce', 'Photographier l’existant avant les travaux', 'Demander deux devis pour comparer'],
+        solutions: [
+          { title: 'Faire intervenir un électricien', detail: 'Plus sûr et garanti ; compter un délai d’une à deux semaines.' },
+          { title: 'Faire soi-même les petites reprises', detail: 'Moins cher ; à réserver aux travaux hors tension et sans modification du tableau.' },
+        ],
+        materials: [
+          { name: 'Testeur de tension (VAT)', detail: 'vérifier l’absence de tension avant d’intervenir' },
+          { name: 'Gaine ICTA 20 mm', detail: 'une dizaine de mètres' },
+        ],
+        steps: [{ title: 'Demander un devis à un électricien', due_in_days: 2 }, { title: 'Acheter le matériel', due_in_days: 5 }],
+        helpers: [
+          { tag: 'craft=electrician', label: 'Électricien', why: 'Pour la mise aux normes et l’attestation.' },
+          { tag: 'shop=doityourself', label: 'Magasin de bricolage', why: 'Pour le petit matériel.' },
+        ],
+      },
+      quota: { used: 6, daily_limit: 50 },
+    })
+  }
   if (body.action === 'tidy_contacts') {
     // Démo : "Prénom métier" -> nom + rôle, majuscules corrigées.
     const list = (body as unknown as { contacts: { name: string; org?: string; title?: string }[] }).contacts

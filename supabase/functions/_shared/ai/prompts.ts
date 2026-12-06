@@ -16,6 +16,8 @@ export interface TaskContext {
   description: string
   notes_md: string
   subtasks: { title: string; done: boolean }[]
+  /** Lieu principal (aide sur la tâche). */
+  address?: string
 }
 
 export interface ContactContext {

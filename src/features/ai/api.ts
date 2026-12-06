@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase, unwrap } from '@/lib/supabase'
 
-export type AiAction = 'draft_email' | 'reply_email' | 'next_steps' | 'breakdown' | 'plan' | 'parse_task' | 'tidy_contacts'
+export type AiAction = 'draft_email' | 'reply_email' | 'next_steps' | 'breakdown' | 'plan' | 'parse_task' | 'tidy_contacts' | 'task_help'
 export type Tone = 'formel' | 'neutre' | 'direct'
 export type EmailKind = 'relance' | 'demande_info' | 'reponse' | 'libre'
 
@@ -18,6 +18,17 @@ export interface EmailDraft {
 export interface StepSuggestion {
   title: string
   due_in_days: number | null
+}
+
+/** Aide de l'IA sur une tâche (action task_help). */
+export interface TaskHelp {
+  summary: string
+  ideas: string[]
+  solutions: { title: string; detail: string }[]
+  materials: { name: string; detail: string }[]
+  steps: StepSuggestion[]
+  /** Catégories de pros (étiquette OpenStreetMap), cherchées ensuite près du domicile. */
+  helpers: { tag: string; label: string; why: string }[]
 }
 
 interface AiPayload {

@@ -19,6 +19,7 @@ import {
   type Tone,
 } from '../_shared/ai/prompts.ts'
 import { MAX_TIDY, type RawContact, sanitizeTidy, tidyContactsPrompt } from '../_shared/ai/contacts.ts'
+import { sanitizeHelp, taskHelpPrompt } from '../_shared/ai/taskHelp.ts'
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -26,8 +27,8 @@ const cors = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
 
-type Action = 'draft_email' | 'reply_email' | 'next_steps' | 'breakdown' | 'plan' | 'parse_task' | 'tidy_contacts'
-const ACTIONS: Action[] = ['draft_email', 'reply_email', 'next_steps', 'breakdown', 'plan', 'parse_task', 'tidy_contacts']
+type Action = 'draft_email' | 'reply_email' | 'next_steps' | 'breakdown' | 'plan' | 'parse_task' | 'tidy_contacts' | 'task_help'
+const ACTIONS: Action[] = ['draft_email', 'reply_email', 'next_steps', 'breakdown', 'plan', 'parse_task', 'tidy_contacts', 'task_help']
 const PER_MINUTE = 10
 
 interface Body {
@@ -115,6 +116,32 @@ Deno.serve(async (req) => {
     }
 
     const task = body.task_id ? await loadTask(body.task_id, user.id) : null
+
+    // Aide sur la tâche : idées, solutions, matériel, étapes, types de pros à contacter.
+    // Lieux et contacts liés envoyés par nom/rôle uniquement (ni téléphone ni email).
+    if (body.action === 'task_help') {
+      if (!task) return reply({ error: 'Tâche introuvable' }, 404)
+      const [{ data: places }, { data: links }] = await Promise.all([
+        admin.from('task_places').select('address').eq('task_id', body.task_id!).eq('user_id', user.id),
+        admin.from('task_contacts').select('contact:contacts(name, role)').eq('task_id', body.task_id!).eq('user_id', user.id),
+      ])
+      const provider = await getAiProvider()
+      const result = await provider.generateJson(
+        taskHelpPrompt(
+          {
+            task,
+            places: [task.address, ...(places ?? []).map((p) => p.address)].filter(Boolean),
+            contacts: (links ?? []).map((l) => l.contact as unknown as { name: string; role: string }).filter(Boolean),
+          },
+          body.instructions?.trim() ?? '',
+        ),
+      )
+      await admin.from('ai_usage').insert({
+        user_id: user.id, feature: 'task_help', provider: provider.name, model: result.model,
+        tokens_in: result.tokensIn ?? null, tokens_out: result.tokensOut ?? null, ok: true,
+      })
+      return reply({ data: sanitizeHelp(result.data), quota: { ...quota, used: quota.used + 1 } })
+    }
     if (body.action !== 'reply_email' && !task) return reply({ error: 'Tâche introuvable' }, 404)
     const contact = body.contact_id && body.task_id ? await loadContact(body.task_id, body.contact_id, user.id) : null
     const tone: Tone = ['formel', 'neutre', 'direct'].includes(body.tone ?? '') ? body.tone! : 'neutre'
@@ -158,7 +185,7 @@ Deno.serve(async (req) => {
 async function loadTask(id: string, userId: string): Promise<TaskContext | null> {
   const { data } = await admin
     .from('tasks')
-    .select('title, status, priority, due_at, due_has_time, description, notes_md, user_id, subtasks(title, done, position)')
+    .select('title, status, priority, due_at, due_has_time, description, notes_md, address, user_id, subtasks(title, done, position)')
     .eq('id', id)
     .maybeSingle()
   if (!data || data.user_id !== userId) return null

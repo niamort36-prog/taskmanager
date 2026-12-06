@@ -6,6 +6,7 @@ import { useToast } from '@/components/ui/Toast'
 import { qk } from '@/lib/queryClient'
 import { supabase, unwrap } from '@/lib/supabase'
 import type { Contact, TaskPlace } from '@/types/domain'
+import { addFoundContact } from './addContact'
 import { alreadyKnown, lookupPlace } from './placeLookup'
 
 /**
@@ -50,17 +51,7 @@ export function PlacesSection({ taskId, address, onSaveAddress }: { taskId: stri
         queryFn: async () => unwrap<Contact[]>(await supabase.from('contacts').select('*').order('name')),
       })
       for (const f of found.filter((c) => !alreadyKnown(c, book))) {
-        const contact = unwrap<{ id: string }>(
-          await supabase
-            .from('contacts')
-            .insert({
-              name: f.name, role: f.role, company: '', phone: f.phone, email: f.email, address: f.address,
-              notes: [f.website && `Site : ${f.website}`, `Trouvé pour le lieu « ${addr} »`].filter(Boolean).join('\n'),
-            })
-            .select('id')
-            .single(),
-        )
-        await supabase.from('task_contacts').insert({ task_id: taskId, contact_id: contact.id, role_on_task: f.role || 'Lieu' })
+        await addFoundContact(taskId, f, `Trouvé pour le lieu « ${addr} »`)
         toast(`Contact ajouté : ${f.name}`)
       }
       void qc.invalidateQueries({ queryKey: qk.contacts })
