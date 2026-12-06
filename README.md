@@ -304,7 +304,7 @@ Le contact trouvé est ajouté au carnet (avec son adresse) et lié à la tâche
 
 Page **Carte** (`/#/map`, menu latéral sur PC, icône carte dans « Tâches » et lien dans Réglages sur téléphone) : une épingle par lieu des tâches (adresse principale et lieux supplémentaires), couleur = priorité, contour rouge = en retard, chiffre = plusieurs tâches au même endroit. Survol (PC) ou appui (téléphone) : aperçu des tâches ; un clic ouvre la tâche. Case « Terminées » pour les afficher aussi.
 
-Fond OpenStreetMap (Leaflet), positions via la Base Adresse Nationale, mémorisées dans le navigateur (une recherche par adresse).
+Fond OpenStreetMap (Leaflet). Positions : Base Adresse Nationale pour une adresse ou une commune, sinon OpenStreetMap (Photon) pour un nom d'établissement, retenu seulement si son nom correspond ; mémorisées dans le navigateur. Les tâches terminées (même archivées) s'affichent en gris, case « Terminées » pour les masquer.
 
 ## 10. Tester sur votre téléphone
 

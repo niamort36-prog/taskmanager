@@ -10,7 +10,7 @@ import { PRIORITY_DOT, STATUS_LABEL } from '@/features/tasks/meta'
 import { useTaskUi } from '@/features/tasks/TaskUiContext'
 import { qk } from '@/lib/queryClient'
 import { supabase, unwrap } from '@/lib/supabase'
-import type { TaskListItem, TaskPlace } from '@/types/domain'
+import type { Task, TaskListItem, TaskPlace } from '@/types/domain'
 import { geocodeAll, type Point } from './geocodeCache'
 
 /** Tâches situées au même endroit (une épingle). */
@@ -31,19 +31,28 @@ export function MapPage() {
     queryKey: qk.allPlaces,
     queryFn: async () => unwrap<Pick<TaskPlace, 'task_id' | 'address'>[]>(await supabase.from('task_places').select('task_id, address')),
   })
-  const [withDone, setWithDone] = useState(false)
+  // Tâches terminées depuis plus de 30 jours : absentes de la liste, chargées ici si elles ont un lieu.
+  const { data: archived } = useQuery({
+    queryKey: ['places', 'archived'],
+    queryFn: async () =>
+      unwrap<Task[]>(await supabase.from('tasks').select('*').is('deleted_at', null).neq('address', '')).map(
+        (t): TaskListItem => ({ ...t, subtask_total: 0, subtask_done: 0, subtask_dues: [], tag_ids: [] }),
+      ),
+  })
+  const [withDone, setWithDone] = useState(true)
 
   // Lieux à afficher : adresse principale + lieux supplémentaires de chaque tâche.
   const located = useMemo(() => {
     const byId = new Map((tasks ?? []).map((t) => [t.id, t]))
+    for (const t of archived ?? []) if (!byId.has(t.id)) byId.set(t.id, t)
     const rows: { task: TaskListItem; address: string }[] = []
-    for (const t of tasks ?? []) if (t.address.trim()) rows.push({ task: t, address: t.address.trim() })
+    for (const t of byId.values()) if (t.address.trim()) rows.push({ task: t, address: t.address.trim() })
     for (const p of places ?? []) {
       const t = byId.get(p.task_id)
       if (t && p.address.trim()) rows.push({ task: t, address: p.address.trim() })
     }
     return rows.filter((r) => withDone || r.task.status !== 'done')
-  }, [tasks, places, withDone])
+  }, [tasks, archived, places, withDone])
 
   const addresses = useMemo(() => [...new Set(located.map((r) => r.address))].sort(), [located])
   const { data: coords, isFetching } = useQuery({
@@ -104,13 +113,15 @@ export function MapPage() {
     if (!map || !layer) return
     layer.clearLayers()
     for (const s of spots) {
-      const top = Math.max(...s.items.map((i) => i.task.priority))
+      const open = s.items.filter((i) => i.task.status !== 'done')
+      // Gris : uniquement des tâches terminées.
+      const color = open.length ? PIN_COLOR[Math.max(...open.map((i) => i.task.priority))] : '#9ca3af'
       const late = s.items.some((i) => i.task.status !== 'done' && i.task.due_at && new Date(i.task.due_at) < new Date())
       const icon = L.divIcon({
         className: '',
         iconSize: [30, 40],
         iconAnchor: [15, 40],
-        html: `<div class="map-pin${late ? ' map-pin-late' : ''}" style="--pin:${PIN_COLOR[top]}"><span>${s.items.length > 1 ? s.items.length : ''}</span></div>`,
+        html: `<div class="map-pin${late ? ' map-pin-late' : ''}" style="--pin:${color}"><span>${s.items.length > 1 ? s.items.length : ''}</span></div>`,
       })
       const marker = L.marker(s.point, { icon, keyboard: true }).addTo(layer)
       marker.on('click', (e) => {
@@ -164,7 +175,8 @@ export function MapPage() {
         }
       />
       <div className="space-y-3 p-4">
-        <div className="relative h-[calc(100dvh-13rem)] min-h-80 overflow-hidden rounded-xl border border-line lg:h-[calc(100dvh-7rem)]">
+        {/* isolate : les calques Leaflet (z-index 400 à 1000) restent sous la barre d'onglets. */}
+        <div className="relative isolate h-[calc(100dvh-14.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-72 overflow-hidden rounded-xl border border-line lg:h-[calc(100dvh-7rem)]">
           <div ref={boxRef} className="size-full" />
           {(isFetching || !tasks) && (
             <div className="absolute top-3 left-1/2 z-[500] inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-sm shadow">

@@ -1,11 +1,15 @@
 /**
- * Coordonnées des adresses (Base Adresse Nationale), gardées dans le
- * navigateur : chaque adresse n'est cherchée qu'une fois.
+ * Coordonnées des lieux, gardées dans le navigateur (une recherche par lieu) :
+ *  - Base Adresse Nationale pour une vraie adresse ou une commune ;
+ *  - sinon OpenStreetMap (Photon) pour un nom d'établissement (« Depann'loisirs 87 »),
+ *    retenu seulement si son nom reprend bien les mots saisis (pas d'à-peu-près).
  */
 export type Point = [number, number]
 
-const KEY = 'geo:v1'
+const KEY = 'geo:v2'
 const norm = (a: string) => a.trim().replace(/\s+/g, ' ').toLowerCase()
+const words = (s: string) =>
+  s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 1)
 
 function load(): Record<string, Point | null> {
   try {
@@ -15,15 +19,37 @@ function load(): Record<string, Point | null> {
   }
 }
 
-async function fetchPoint(address: string): Promise<Point | null> {
-  const res = await fetch(`https://api-adresse.data.gouv.fr/search/?limit=1&q=${encodeURIComponent(address.slice(0, 200))}`, {
-    signal: AbortSignal.timeout(8000),
-  })
+async function ban(q: string): Promise<Point | null> {
+  const res = await fetch(`https://api-adresse.data.gouv.fr/search/?limit=1&q=${encodeURIComponent(q)}`, { signal: AbortSignal.timeout(8000) })
   if (!res.ok) throw new Error(`BAN ${res.status}`)
   const f = (await res.json())?.features?.[0]
-  if (!f || (f.properties?.score ?? 0) < 0.4) return null
+  if (!f || (f.properties?.score ?? 0) < 0.6) return null
   const [lon, lat] = f.geometry.coordinates
   return [lat, lon]
+}
+
+async function photon(q: string): Promise<Point | null> {
+  const res = await fetch(`https://photon.komoot.io/api/?limit=5&lang=fr&bbox=-5.5,41.2,9.8,51.2&q=${encodeURIComponent(q)}`, {
+    signal: AbortSignal.timeout(8000),
+  })
+  if (!res.ok) throw new Error(`Photon ${res.status}`)
+  const asked = words(q)
+  if (!asked.length) return null
+  for (const f of (await res.json())?.features ?? []) {
+    const p = f.properties ?? {}
+    const known = new Set(words([p.name, p.street, p.city, p.postcode, p.county].filter(Boolean).join(' ')))
+    // Au moins 3 mots sur 4 retrouvés (« Hôtels » en trop toléré, « Saint Léonard » ≠ « Saint-Junien »).
+    if (asked.filter((w) => known.has(w)).length / asked.length >= 0.75) {
+      const [lon, lat] = f.geometry.coordinates
+      return [lat, lon]
+    }
+  }
+  return null
+}
+
+async function fetchPoint(address: string): Promise<Point | null> {
+  const q = address.slice(0, 200)
+  return (await ban(q)) ?? (await photon(q))
 }
 
 /**

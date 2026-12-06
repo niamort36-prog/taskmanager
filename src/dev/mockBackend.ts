@@ -124,6 +124,7 @@ function matches(row: Row, params: URLSearchParams): boolean {
     const val = rest.join('.')
     const cell = row[key]
     if (op === 'eq' && String(cell) !== val) return false
+    if (op === 'neq' && String(cell) === val) return false
     if (op === 'is' && cell !== parseValue(val)) return false
     if (op === 'in' && !val.replace(/[()]/g, '').split(',').map((s) => s.replace(/"/g, '')).includes(String(cell))) return false
     if (op === 'not' && rest[0] === 'is' && cell === parseValue(rest[1])) return false
