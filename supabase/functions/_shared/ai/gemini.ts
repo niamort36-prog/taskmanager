@@ -2,7 +2,8 @@
 // En cas de surcharge (503/500) ou de réponse coupée, on bascule sur un modèle de secours.
 import { AiError, type AiProvider, type AiRequest, type AiResult } from './provider.ts'
 
-const DEFAULT_MODEL = 'gemini-2.5-flash'
+// Les modèles gemini-2.5 ne sont plus ouverts aux nouvelles clés (404).
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite'
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 export function gemini(): AiProvider {
@@ -12,7 +13,7 @@ export function gemini(): AiProvider {
   }
   const primary = Deno.env.get('GEMINI_MODEL') ?? DEFAULT_MODEL
   const fallback = Deno.env.get('GEMINI_FALLBACK_MODEL') ??
-    (primary === DEFAULT_MODEL ? 'gemini-flash-latest' : DEFAULT_MODEL)
+    (primary === DEFAULT_MODEL ? 'gemini-3.1-flash-lite' : DEFAULT_MODEL)
 
   async function call<T>(model: string, req: AiRequest): Promise<AiResult<T>> {
     let res: Response
@@ -63,6 +64,13 @@ export function gemini(): AiProvider {
           'Quota Gemini dépassé, réessayez dans un moment.',
           429,
         )
+      }
+      if (res.status === 402) {
+        throw new AiError('Crédit Gemini épuisé : rechargez-le dans AI Studio ou utilisez une clé d’un projet gratuit.', 402)
+      }
+      // Modèle retiré ou indisponible pour cette clé : on passe au modèle de secours.
+      if (res.status === 404) {
+        throw new AiError(`Modèle ${model} indisponible pour cette clé.`, 503)
       }
       if (res.status === 400 && /API key/i.test(msg)) {
         throw new AiError('Clé Gemini invalide.', 503)
